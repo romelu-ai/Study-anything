@@ -2249,7 +2249,7 @@ select.inp{cursor:pointer}
 .exam-thumb:hover{transform:scale(1.05)}
 .exam-add-form{background:var(--bg1);border:1px solid var(--bd);border-radius:3px;padding:15px}
 .exam-add-form::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--bdB),transparent)}
-.exsubj-row{display:grid;grid-template-columns:1fr 62px 62px 68px 24px;gap:6px;align-items:end;margin-bottom:7px}
+.exsubj-row{display:grid;grid-template-columns:1fr 56px 56px 56px 56px 24px;gap:6px;align-items:end;margin-bottom:7px}
 
 /* ── グラフ制御エリア ── */
 .chart-ctrl{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
@@ -2481,13 +2481,13 @@ select.inp{cursor:pointer}
           <button class="sbtn bc" onclick="applyCustomTime()" style="margin-top:14px">SET</button>
         </div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;justify-content:center">
+          <button class="tpreset" onclick="applyPreset(10)">10分</button>
+          <button class="tpreset" onclick="applyPreset(15)">15分</button>
           <button class="tpreset" onclick="applyPreset(25)">25分</button>
           <button class="tpreset" onclick="applyPreset(30)">30分</button>
           <button class="tpreset" onclick="applyPreset(45)">45分</button>
           <button class="tpreset" onclick="applyPreset(60)">60分</button>
-          <button class="tpreset" onclick="applyPreset(90)">90分</button> 
-          <button class="tpreset" onclick="applyPreset(120)">120分</button>
-          <button class="tpreset" onclick="applyPreset(150)">150分</button>
+          <button class="tpreset" onclick="applyPreset(90)">90分</button>
         </div>
       </div>
       <div id="timerStage" class="timer-stage">
@@ -2673,37 +2673,9 @@ select.inp{cursor:pointer}
 <div class="page" id="page-exam">
   <div class="exam-layout">
     <div>
-      <div class="card" style="margin-bottom:13px">
-        <div class="stitle">成績推移グラフ</div>
-
-    <!-- ===== グラフ制御エリア ===== -->
-    <div class="chart-ctrl">
-
-      <!-- 行1: 表示モード（全体 / 模試種別）-->
-      <div class="chart-ctrl-row">
-        <span class="chart-ctrl-label">VIEW:</span>
-        <div id="viewModeTabs" style="display:flex;gap:4px;flex-wrap:wrap"></div>
-      </div>
-
-      <!-- 行2: 指標タブ（合計点 / 偏差値 / 科目別）-->
-      <div class="chart-ctrl-row">
-        <span class="chart-ctrl-label">指標:</span>
-        <div id="chartTabs" style="display:flex;gap:4px;flex-wrap:wrap"></div>
-      </div>
-
-      <!-- 行3: シリーズ選択（模試種別ごとのON/OFFトグル） -->
-      <div class="chart-ctrl-row" id="seriesFilterRow">
-        <span class="chart-ctrl-label">シリーズ:</span>
-        <div id="seriesFilterTabs" style="display:flex;gap:4px;flex-wrap:wrap"></div>
-      </div>
-
-    </div>
-
-    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px" id="examLegend"></div>
-    <div style="position:relative;height:220px">
-      <canvas id="examCanvas"></canvas>
-      <div id="examEmpty" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.62rem;color:var(--txD)">// 模試を追加するとグラフが表示されます</div>
-    </div>
+  <div class="card" style="margin-bottom:13px">
+    <div class="stitle">模試別グラフ（折りたたみ可）</div>
+    <div id="exSeriesCharts"></div>
   </div>
   <div class="card">
     <div class="stitle">模試一覧</div>
@@ -2722,6 +2694,7 @@ select.inp{cursor:pointer}
         <input class="inp" id="exSeries" placeholder="例: 全統記述模試、駿台全国模試" style="flex:1">
         <select class="inp" id="exSeriesPreset" style="width:130px" onchange="applySeriesPreset()">
           <option value="">プリセット選択</option>
+          <option value="過去問">過去問</option>
           <option value="全統記述模試">全統記述模試</option>
           <option value="全統共通テスト模試">全統共通テスト模試</option>
           <option value="駿台全国模試">駿台全国模試</option>
@@ -2747,8 +2720,12 @@ select.inp{cursor:pointer}
       <div><div class="flbl">校内順位</div><input class="inp" id="exSchoolRank" placeholder="12位"></div>
       <div></div>
     </div>
+    <div class="g2" style="margin-bottom:9px">
+      <div><div class="flbl">平均点</div><input class="inp" type="number" id="exAvg" placeholder="例: 380" step="0.1"></div>
+      <div><div class="flbl">合格最低点</div><input class="inp" type="number" id="exPassMin" placeholder="例: 420" step="0.1"></div>
+    </div>
     <div class="flbl" style="margin-bottom:5px">科目別得点・偏差値</div>
-    <div style="font-family:var(--mono);font-size:.55rem;color:var(--txD);margin-bottom:6px">科目名 / 得点 / 満点 / 偏差値（任意）</div>
+    <div style="font-family:var(--mono);font-size:.55rem;color:var(--txD);margin-bottom:6px">科目名 / 得点 / 満点 / 偏差値・平均点（任意）</div>
     <div id="exSubjWrap"></div>
     <button class="sbtn bd2" onclick="addExSubjRow()" style="font-size:.58rem;padding:4px 9px;margin-bottom:9px">&#43; 科目追加</button>
     <div class="mrow"><div class="flbl">メモ・コメント</div><textarea class="inp" id="exNote" rows="2" style="resize:none" placeholder="気づいたこと、復習すべきポイントなど"></textarea></div>
@@ -5561,14 +5538,15 @@ function addExSubjRow(initData){
     +'<div><div class="flbl">得点</div><input class="inp" type="number" placeholder="0" min="0" id="ess_'+n+'"></div>'
     +'<div><div class="flbl">満点</div><input class="inp" type="number" placeholder="100" min="1" id="esm_'+n+'"></div>'
     +'<div><div class="flbl">偏差値</div><input class="inp" type="number" placeholder="-" step="0.1" id="esh_'+n+'"></div>'
+    +'<div><div class="flbl">平均点</div><input class="inp" type="number" placeholder="-" step="0.1" id="esa_'+n+'"></div>'
     +'<div style="padding-bottom:6px"><button class="sbtn bdanger" style="padding:4px 6px" data-rn="'+n+'" onclick="rmExSubj(this.dataset.rn)">&#215;</button></div>';
   w.appendChild(row);
-  if(initData){document.getElementById('esn_'+n).value=initData.name||'';document.getElementById('ess_'+n).value=initData.score!=null?initData.score:'';document.getElementById('esm_'+n).value=initData.max!=null?initData.max:'';document.getElementById('esh_'+n).value=initData.hensachi!=null?initData.hensachi:'';}
+  if(initData){document.getElementById('esn_'+n).value=initData.name||'';document.getElementById('ess_'+n).value=initData.score!=null?initData.score:'';document.getElementById('esm_'+n).value=initData.max!=null?initData.max:'';document.getElementById('esh_'+n).value=initData.hensachi!=null?initData.hensachi:'';document.getElementById('esa_'+n).value=initData.avg!=null?initData.avg:'';}
 }
 function rmExSubj(n){var el=document.getElementById('esr_'+n);if(el)el.remove()}
 function getExSubjs(){
   var rows=[];
-  for(var i=1;i<=S.exSubjN;i++){var n=document.getElementById('esn_'+i);if(!n||!n.parentElement)continue;var name=n.value.trim();if(!name)continue;var hEl=document.getElementById('esh_'+i);rows.push({name:name,score:parseFloat(document.getElementById('ess_'+i).value)||0,max:parseFloat(document.getElementById('esm_'+i).value)||100,hensachi:hEl&&hEl.value!==''?parseFloat(hEl.value):null});}
+  for(var i=1;i<=S.exSubjN;i++){var n=document.getElementById('esn_'+i);if(!n||!n.parentElement)continue;var name=n.value.trim();if(!name)continue;var hEl=document.getElementById('esh_'+i);rows.push({name:name,score:parseFloat(document.getElementById('ess_'+i).value)||0,max:parseFloat(document.getElementById('esm_'+i).value)||100,hensachi:hEl&&hEl.value!==''?parseFloat(hEl.value):null,avg:(document.getElementById('esa_'+i)&&document.getElementById('esa_'+i).value!=='')?parseFloat(document.getElementById('esa_'+i).value):null});}
   return rows;
 }
 function addExLink(){var url=document.getElementById('exLinkUrl').value.trim();if(!url){alert('URLを入力してください');return;}var label=document.getElementById('exLinkLabel').value.trim()||url;S.exPendingLinks.push({url:url,label:label});document.getElementById('exLinkUrl').value='';document.getElementById('exLinkLabel').value='';renderExLinkPreview();}
@@ -5586,6 +5564,8 @@ function submitExamForm(){
     date:document.getElementById('exDate').value,
     total:document.getElementById('exTotal').value!==''?parseFloat(document.getElementById('exTotal').value):null,
     hensachi:document.getElementById('exHensachi').value!==''?parseFloat(document.getElementById('exHensachi').value):null,
+    avg:document.getElementById('exAvg').value!==''?parseFloat(document.getElementById('exAvg').value):null,
+    passMin:document.getElementById('exPassMin').value!==''?parseFloat(document.getElementById('exPassMin').value):null,
     rank:document.getElementById('exRank').value.trim(),
     schoolRank:document.getElementById('exSchoolRank').value.trim(),
     note:document.getElementById('exNote').value.trim(),
@@ -5601,7 +5581,7 @@ function submitExamForm(){
   save();clearExamForm();renderExamList();renderExamChart();
 }
 function clearExamForm(){
-  ['exName','exDate','exTotal','exHensachi','exRank','exSchoolRank','exNote','exSeries'].forEach(function(i){var el=document.getElementById(i);if(el)el.value='';});
+  ['exName','exDate','exTotal','exHensachi','exRank','exSchoolRank','exNote','exSeries','exAvg','exPassMin'].forEach(function(i){var el=document.getElementById(i);if(el)el.value='';});
   document.getElementById('exEditId').value='';document.getElementById('exFormTitle').textContent='模試を追加';document.getElementById('exSubmitBtn').textContent='✓ 記録する';
   document.getElementById('exSubjWrap').innerHTML='';S.exSubjN=0;S.exPendingImgs=[];document.getElementById('exImgPreview').innerHTML='';document.getElementById('exImgInput').value='';
   S.exPendingPdfs=[];document.getElementById('exPdfPreview').innerHTML='';document.getElementById('exPdfInput').value='';
@@ -5625,6 +5605,7 @@ function openEditExam(id){
   document.getElementById('exEditId').value=id;document.getElementById('exFormTitle').textContent='模試を編集';document.getElementById('exSubmitBtn').textContent='✓ 更新する';
   document.getElementById('exName').value=e.name||'';document.getElementById('exSeries').value=e.series||'';
   document.getElementById('exDate').value=e.date||'';document.getElementById('exTotal').value=e.total!=null?e.total:'';document.getElementById('exHensachi').value=e.hensachi!=null?e.hensachi:'';
+  document.getElementById('exAvg').value=e.avg!=null?e.avg:'';document.getElementById('exPassMin').value=e.passMin!=null?e.passMin:'';
   document.getElementById('exRank').value=e.rank||'';document.getElementById('exSchoolRank').value=e.schoolRank||'';document.getElementById('exNote').value=e.note||'';
   document.getElementById('exSubjWrap').innerHTML='';S.exSubjN=0;S.exPendingImgs=[];S.exPendingPdfs=[];S.exPendingLinks=[];
   document.getElementById('exImgPreview').innerHTML='';document.getElementById('exPdfPreview').innerHTML='';document.getElementById('exLinkPreview').innerHTML='';
@@ -5641,7 +5622,7 @@ function renderExamList(){
   var html='';
   sorted.forEach(function(e){
     var sh='';
-    (e.subjs||[]).forEach(function(s){sh+='<div class="esub"><div class="esub-n">'+esc(s.name)+'</div><div class="esub-s">'+s.score+'/'+s.max+'</div>'+(s.hensachi!=null?'<div style="font-size:.54rem;color:var(--gn);margin-top:2px">偏差値 '+s.hensachi+'</div>':'')+'</div>';});
+    (e.subjs||[]).forEach(function(s){sh+='<div class="esub"><div class="esub-n">'+esc(s.name)+'</div><div class="esub-s">'+s.score+'/'+s.max+'</div>'+(s.avg!=null?'<div style="font-size:.54rem;color:var(--yw);margin-top:2px">平均 '+s.avg+'</div>':'')+(s.hensachi!=null?'<div style="font-size:.54rem;color:var(--gn);margin-top:2px">偏差値 '+s.hensachi+'</div>':'')+'</div>';});
     var ih='';(e.imgs||[]).forEach(function(src){ih+='<img class="exam-thumb" src="'+src+'" onclick="openLB(this.src)">';});
     var ph='';(e.pdfs||[]).forEach(function(p,pi){
       ph+='<span style="display:inline-flex;align-items:center;gap:3px">'
@@ -5689,6 +5670,12 @@ function renderExamList(){
     html+='<div class="exam-detail" id="exd_'+e.id+'">';
     if(sh)html+='<div class="exam-subj-row">'+sh+'</div>';
     if(rankBadge)html+='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px">'+rankBadge+'</div>';
+    if(e.avg!=null||e.passMin!=null){
+      var refH='';
+      if(e.avg!=null){var dA=e.total!=null?e.total-e.avg:null;refH+='<span style="font-family:var(--mono);font-size:.6rem;color:var(--yw)">平均 '+e.avg+'点'+(dA!=null?'（'+(dA>=0?'+':'')+Math.round(dA*10)/10+'）':'')+'</span>';}
+      if(e.passMin!=null){var dP=e.total!=null?e.total-e.passMin:null;refH+='<span style="font-family:var(--mono);font-size:.6rem;color:var(--red)">合格最低 '+e.passMin+'点'+(dP!=null?'（'+(dP>=0?'+':'')+Math.round(dP*10)/10+'）':'')+'</span>';}
+      html+='<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px">'+refH+'</div>';
+    }
     if(e.note)html+='<div style="font-size:.72rem;color:var(--txD);margin-bottom:8px;line-height:1.55">'+esc(e.note)+'</div>';
     if(ih)html+='<div class="exam-imgs">'+ih+'</div>';
     if(ph)html+='<div class="exam-pdfs">'+ph+'</div>';
@@ -5708,198 +5695,148 @@ function renderExamList(){
    ════════════════════════════════════════════════════ */
 
 function renderExamChart(){
-  // seriesVisible を最新シリーズ名に同期
-  var allSeries=getAllSeriesNames();
-  allSeries.forEach(function(s){if(seriesVisible[s]===undefined)seriesVisible[s]=true;});
-  // 消えたシリーズを除去
-  Object.keys(seriesVisible).forEach(function(k){if(allSeries.indexOf(k)===-1)delete seriesVisible[k];});
-
-  buildViewModeTabs();
-  buildChartMetricTabs();
-  buildSeriesFilterTabs();
-  drawExamChart();
+  renderSeriesCharts();
 }
 
-/* VIEW MODE タブ: 全模試 / シリーズ別 */
-function buildViewModeTabs(){
-  var el=document.getElementById('viewModeTabs');
-  var modes=[{key:'series',label:'シリーズ別'},{key:'all',label:'全模試'}];
-  el.innerHTML=modes.map(function(m){
-    return '<div class="chart-tab'+(chartViewMode===m.key?' on':'')+'" data-vm="'+m.key+'">'+m.label+'</div>';
-  }).join('');
-  el.querySelectorAll('.chart-tab').forEach(function(btn){
-    btn.addEventListener('click',function(){chartViewMode=this.dataset.vm;buildViewModeTabs();drawExamChart();});
+
+/* ════════════════════════════════════════════════════
+   模試別グラフ（シリーズごとに別グラフ・折りたたみ可）
+   得点に加えて、入力された平均点・合格最低点を点線で重ねる
+   ════════════════════════════════════════════════════ */
+var seriesChartOpen = {};   // シリーズ名 -> false なら折りたたみ（未設定は展開）
+var seriesChartMetric = {}; // シリーズ名 -> 'total' | 'hensachi'
+
+function renderSeriesCharts(){
+  var wrap=document.getElementById('exSeriesCharts');
+  if(!wrap)return;
+  var dated=S.exams.filter(function(e){return e.date;});
+  var names=getAllSeriesNames().filter(function(n){
+    return dated.some(function(e){return((e.series||'').trim()||'未分類')===n;});
   });
-}
-
-/* 指標タブ: 合計点 / 偏差値 / 科目別 */
-function buildChartMetricTabs(){
-  var el=document.getElementById('chartTabs');
-  var tabs=[{key:'total',label:'合計点'},{key:'hensachi',label:'偏差値'}];
-  getAllSubjNames().forEach(function(n){tabs.push({key:'s:'+n,label:n+'（偏差値）'});});
-  el.innerHTML=tabs.map(function(t){
-    return '<div class="chart-tab'+(chartMetric===t.key?' on':'')+'" data-metric="'+esc(t.key)+'">'+esc(t.label)+'</div>';
-  }).join('');
-  el.querySelectorAll('.chart-tab').forEach(function(btn){
-    btn.addEventListener('click',function(){chartMetric=this.dataset.metric;buildChartMetricTabs();drawExamChart();});
+  if(!names.length){wrap.innerHTML='<div style="font-family:var(--mono);font-size:.62rem;color:var(--txD);padding:6px 0">// 受験日つきの模試を追加するとここに模試別グラフが表示されます</div>';return;}
+  var html='';
+  names.forEach(function(n,i){
+    var col=getSeriesColor(n);
+    var open=seriesChartOpen[n]!==false;
+    var metric=seriesChartMetric[n]||'total';
+    var list=dated.filter(function(e){return((e.series||'').trim()||'未分類')===n;});
+    var hasH=list.some(function(e){return e.hensachi!=null;});
+    var hasTotal=list.some(function(e){return e.total!=null;});
+    if(metric==='hensachi'&&!hasH)metric='total';
+    var subjNames=[];
+    list.forEach(function(e){(e.subjs||[]).forEach(function(sb){if(subjNames.indexOf(sb.name)<0)subjNames.push(sb.name);});});
+    if(metric.slice(0,4)==='sub:'&&subjNames.indexOf(metric.slice(4))<0)metric='total';
+    html+='<div class="sc-block" style="border:1px solid '+col+';border-radius:3px;margin-bottom:10px;overflow:hidden">'
+      +'<div class="sc-head" data-sn="'+i+'" style="display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;background:var(--bg2)">'
+      +'<span style="width:9px;height:9px;border-radius:50%;background:'+col+';flex-shrink:0"></span>'
+      +'<span style="flex:1;min-width:0;font-size:.78rem;color:var(--txB);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(n)+'</span>'
+      +'<span style="font-family:var(--mono);font-size:.58rem;color:var(--txD)">'+list.length+'回</span>'
+      +'<span style="font-family:var(--mono);font-size:.62rem;color:var(--txD)">'+(open?'&#9650;':'&#9660;')+'</span></div>';
+    if(open){
+      html+='<div style="padding:10px 12px">';
+      var tabs=[];
+      if(hasTotal)tabs.push({k:'total',l:'合計点'});
+      if(hasH)tabs.push({k:'hensachi',l:'偏差値'});
+      subjNames.forEach(function(sn){tabs.push({k:'sub:'+sn,l:sn});});
+      if(tabs.length>1){
+        html+='<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px">'+tabs.map(function(t){
+          return '<div class="chart-tab'+(metric===t.k?' on':'')+'" data-sm="'+i+'" data-mk="'+esc(t.k)+'">'+esc(t.l)+'</div>';
+        }).join('')+'</div>';
+      }
+      html+='<div style="position:relative;height:190px"><canvas id="scCanvas_'+i+'"></canvas></div>'
+        +'<div id="scLegend_'+i+'" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"></div></div>';
+    }
+    html+='</div>';
   });
-}
-
-/* シリーズ選択トグル */
-function buildSeriesFilterTabs(){
-  var row=document.getElementById('seriesFilterRow');
-  var el=document.getElementById('seriesFilterTabs');
-  var allSeries=getAllSeriesNames();
-  // シリーズが1種以下なら非表示
-  if(allSeries.length<=1){row.style.display='none';return;}
-  row.style.display='';
-  el.innerHTML=allSeries.map(function(s){
-    var col=getSeriesColor(s);
-    var isOn=seriesVisible[s]!==false;
-    return '<div class="series-tab'+(isOn?' on':'')+'" data-sname="'+esc(s)+'" style="border-color:'+col+';color:'+col+'">'+esc(s)+'</div>';
-  }).join('');
-  el.querySelectorAll('.series-tab').forEach(function(btn){
-    btn.addEventListener('click',function(){
-      var name=this.dataset.sname;seriesVisible[name]=!seriesVisible[name];
-      buildSeriesFilterTabs();drawExamChart();
+  wrap.innerHTML=html;
+  wrap.querySelectorAll('.sc-head').forEach(function(h){
+    h.addEventListener('click',function(){
+      var n=names[parseInt(this.dataset.sn,10)];
+      seriesChartOpen[n]=seriesChartOpen[n]===false;   // 開閉トグル
+      renderSeriesCharts();
     });
   });
+  wrap.querySelectorAll('[data-sm]').forEach(function(b){
+    b.addEventListener('click',function(){
+      seriesChartMetric[names[parseInt(this.dataset.sm,10)]]=this.dataset.mk;
+      renderSeriesCharts();
+    });
+  });
+  names.forEach(function(n,i){
+    if(seriesChartOpen[n]===false)return;
+    var m=seriesChartMetric[n]||'total';
+    var list=dated.filter(function(e){return((e.series||'').trim()||'未分類')===n;});
+    if(m==='hensachi'&&!list.some(function(e){return e.hensachi!=null;}))m='total';
+    if(m.slice(0,4)==='sub:'&&!list.some(function(e){return (e.subjs||[]).some(function(sb){return sb.name===m.slice(4);});}))m='total';
+    drawSeriesChart(i,list,getSeriesColor(n),m);
+  });
 }
 
-/* メインのグラフ描画 */
-function drawExamChart(){
-  var canvas=document.getElementById('examCanvas');
-  var empty=document.getElementById('examEmpty');
-  var legend=document.getElementById('examLegend');
-  // 日付あり模試だけ
-  var allExams=S.exams.filter(function(e){return e.date;});
-  if(!allExams.length){canvas.style.display='none';empty.style.display='flex';legend.innerHTML='';return;}
-  canvas.style.display='block';empty.style.display='none';
-
-  var W=canvas.parentElement.offsetWidth||600,H=220;
+function drawSeriesChart(i,exams,col,metric){
+  var canvas=document.getElementById('scCanvas_'+i);
+  if(!canvas)return;
+  var W=canvas.parentElement.offsetWidth||320,H=190;
   var dpr=window.devicePixelRatio||1;
   canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
   canvas.style.width=W+'px';canvas.style.height=H+'px';
-  var ctx=canvas.getContext('2d');
-  ctx.scale(dpr,dpr);
-  ctx.clearRect(0,0,W,H);
-  var PAD={l:46,r:14,t:18,b:28};
+  var ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,W,H);
+  var PAD={l:40,r:14,t:16,b:26};
   var cw=W-PAD.l-PAD.r,ch=H-PAD.t-PAD.b;
-
-  // ── シリーズ一覧 ──
-  var allSeries=getAllSeriesNames();
-
-  // ── 表示対象ライン（シリーズ×指標） ──
-  // 各ライン: {label, color, points:[{x, y, val, date}]}
-  var lines=[];
-
-  if(chartViewMode==='series'){
-    // シリーズ別: 各シリーズに1本の折れ線
-    allSeries.forEach(function(sName){
-      if(seriesVisible[sName]===false)return;
-      var col=getSeriesColor(sName);
-      var examsOfSeries=allExams.filter(function(e){return((e.series||'').trim()||'未分類')===sName;}).sort(function(a,b){return a.date.localeCompare(b.date);});
-      var pts=examsOfSeries.map(function(e){return{val:getMetricVal(e,chartMetric),date:e.date,name:e.name};}).filter(function(p){return p.val!=null;});
-      if(!pts.length)return;
-      lines.push({label:sName,color:col,pts:pts});
-    });
-  } else {
-    // 全模試: 1本の折れ線（表示ONのシリーズのみ）
-    var filtered=allExams.filter(function(e){var s=(e.series||'').trim()||'未分類';return seriesVisible[s]!==false;}).sort(function(a,b){return a.date.localeCompare(b.date);});
-    var pts=filtered.map(function(e){var col=getSeriesColor((e.series||'').trim()||'未分類');return{val:getMetricVal(e,chartMetric),date:e.date,name:e.name,color:col};}).filter(function(p){return p.val!=null;});
-    if(pts.length)lines.push({label:'全模試',color:'#00d4ff',pts:pts,multiColor:true});
+  var sorted=exams.slice().sort(function(a,b){return a.date.localeCompare(b.date);});
+  var isH=metric==='hensachi';
+  var isSub=metric.slice(0,4)==='sub:';
+  var subName=isSub?metric.slice(4):'';
+  function subOf(e){return (e.subjs||[]).find(function(sb){return sb.name===subName;});}
+  var main=sorted.map(function(e){
+    var v=isSub?(subOf(e)?subOf(e).score:null):getMetricVal(e,metric);
+    return{date:e.date,val:v};
+  }).filter(function(p){return p.val!=null;});
+  // 平均点は合計点・科目別、合格最低点は合計点のときだけ重ねる
+  var avgP=[],passP=[];
+  if(isSub){
+    avgP=sorted.filter(function(e){return subOf(e)&&subOf(e).avg!=null;}).map(function(e){return{date:e.date,val:subOf(e).avg};});
+  }else if(!isH){
+    avgP=sorted.filter(function(e){return e.avg!=null;}).map(function(e){return{date:e.date,val:e.avg};});
+    passP=sorted.filter(function(e){return e.passMin!=null;}).map(function(e){return{date:e.date,val:e.passMin};});
   }
-
-  if(!lines.length){canvas.style.display='none';empty.style.display='flex';legend.innerHTML='';return;}
-  canvas.style.display='block';empty.style.display='none';
-
-  // ── y軸範囲 ──
-  var maxV=1,minV=Infinity;
-  lines.forEach(function(l){l.pts.forEach(function(p){if(p.val>maxV)maxV=p.val;if(p.val<minV)minV=p.val;});});
-  if(minV===Infinity)minV=0;
-  var isHensachiMetric=(chartMetric==='hensachi')||chartMetric.slice(0,2)==='s:';
+  var all=main.concat(avgP,passP);
+  var legend=document.getElementById('scLegend_'+i);
+  if(!all.length){
+    ctx.fillStyle='#4a6070';ctx.font='10px Share Tech Mono,monospace';ctx.textAlign='center';
+    ctx.fillText('表示できるデータがありません',W/2,H/2);if(legend)legend.innerHTML='';return;
+  }
+  var minV=Infinity,maxV=-Infinity;
+  all.forEach(function(p){if(p.val<minV)minV=p.val;if(p.val>maxV)maxV=p.val;});
   var yMin,yMax;
-  if(isHensachiMetric){
-    // 偏差値系: 50を中心にズーム（最低でも30〜70をカバー、はみ出す分だけ広げる）
-    var maxDev=0;
-    lines.forEach(function(l){l.pts.forEach(function(p){maxDev=Math.max(maxDev,Math.abs(p.val-50));});});
-    var half=Math.max(20,Math.ceil((maxDev+2)/5)*5);
-    yMin=50-half;yMax=50+half;
-  }else{
-    // 合計点など通常の得点系: 従来通りデータ範囲に少し余白を付けて自動ズーム
-    var span=maxV-minV||1;
-    yMin=Math.max(0,minV-span*0.12);
-    yMax=maxV+span*0.12;
-  }
+  if(isH){var dev=0;all.forEach(function(p){dev=Math.max(dev,Math.abs(p.val-50));});var half=Math.max(20,Math.ceil((dev+2)/5)*5);yMin=50-half;yMax=50+half;}
+  else{var span=maxV-minV||Math.max(1,maxV*0.1);yMin=Math.max(0,minV-span*0.15);yMax=maxV+span*0.15;}
   var ySpan=yMax-yMin||1;
-
-  // ── グリッド ──
   ctx.strokeStyle='rgba(42,61,86,.5)';ctx.lineWidth=1;
-  for(var gi=0;gi<=4;gi++){var gy=PAD.t+ch*gi/4;ctx.beginPath();ctx.moveTo(PAD.l,gy);ctx.lineTo(PAD.l+cw,gy);ctx.stroke();}
   ctx.font='9px Share Tech Mono,monospace';ctx.fillStyle='#4a6070';ctx.textAlign='right';
-  for(var yi=0;yi<=4;yi++){ctx.fillText(Math.round(yMax-(ySpan*yi/4)),PAD.l-5,PAD.t+ch*yi/4+4);}
-  if(isHensachiMetric){
-    var y50=PAD.t+ch*(1-(50-yMin)/ySpan);
-    ctx.save();ctx.strokeStyle='rgba(0,255,157,.4)';ctx.setLineDash([4,3]);ctx.lineWidth=1;
-    ctx.beginPath();ctx.moveTo(PAD.l,y50);ctx.lineTo(PAD.l+cw,y50);ctx.stroke();ctx.restore();
-  }
-
-  // ── x軸: 日付全集合 ──
-  var allDates={};
-  lines.forEach(function(l){l.pts.forEach(function(p){allDates[p.date]=1;});});
-  allDates=Object.keys(allDates).sort();
-  var dateX=function(d){if(allDates.length===1)return PAD.l+cw/2;return PAD.l+cw*(allDates.indexOf(d))/(allDates.length-1);};
-
-  // x軸ラベル
+  for(var gi=0;gi<=4;gi++){var gy=PAD.t+ch*gi/4;ctx.beginPath();ctx.moveTo(PAD.l,gy);ctx.lineTo(PAD.l+cw,gy);ctx.stroke();ctx.fillText(Math.round(yMax-ySpan*gi/4),PAD.l-5,gy+3);}
+  var dates={};all.forEach(function(p){dates[p.date]=1;});dates=Object.keys(dates).sort();
+  var X=function(d){return dates.length===1?PAD.l+cw/2:PAD.l+cw*dates.indexOf(d)/(dates.length-1);};
+  var Y=function(v){return PAD.t+ch*(1-(v-yMin)/ySpan);};
   ctx.textAlign='center';ctx.fillStyle='#4a6070';
-  allDates.forEach(function(d){ctx.fillText(d.slice(5),dateX(d),H-6);});
-
-  // ── 折れ線描画 ──
-  lines.forEach(function(line){
-    var pts=line.pts;
-    // ポイントにx,y座標を付与
-    var xyPts=pts.map(function(p){return{x:dateX(p.date),y:PAD.t+ch*(1-(p.val-yMin)/ySpan),val:p.val,date:p.date,name:p.name,color:line.multiColor?p.color:line.color};});
-
-    // 線
-    ctx.lineWidth=2.5;ctx.setLineDash([]);
-    if(line.multiColor){
-      // セグメントごとに色を変える
-      for(var i=0;i<xyPts.length-1;i++){
-        ctx.strokeStyle=xyPts[i].color;ctx.beginPath();ctx.moveTo(xyPts[i].x,xyPts[i].y);ctx.lineTo(xyPts[i+1].x,xyPts[i+1].y);ctx.stroke();
-      }
-    }else{
-      ctx.strokeStyle=line.color;ctx.beginPath();
-      xyPts.forEach(function(p,i){if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);});ctx.stroke();
-    }
-
-    // 点 & 値ラベル
-    xyPts.forEach(function(p){
-      var col=line.multiColor?p.color:line.color;
-      ctx.fillStyle=col;ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();
-      ctx.strokeStyle='#0a0c10';ctx.lineWidth=1.5;ctx.stroke();
-      ctx.fillStyle=col;ctx.font='9px Share Tech Mono,monospace';ctx.textAlign='center';
-      ctx.fillText(String(Math.round(p.val)),p.x,p.y-8);
+  dates.forEach(function(d){ctx.fillText(d.slice(5),X(d),H-8);});
+  function drawLine(pts,color,dash,labelAbove,r){
+    if(!pts.length)return;
+    ctx.save();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash(dash);
+    ctx.beginPath();pts.forEach(function(p,k){if(k===0)ctx.moveTo(X(p.date),Y(p.val));else ctx.lineTo(X(p.date),Y(p.val));});ctx.stroke();ctx.restore();
+    pts.forEach(function(p){
+      ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(p.date),Y(p.val),r,0,Math.PI*2);ctx.fill();
+      ctx.font='9px Share Tech Mono,monospace';ctx.textAlign='center';
+      ctx.fillText(String(Math.round(p.val*10)/10),X(p.date),Y(p.val)+(labelAbove?-8:13));
     });
-  });
-
-  // ── 凡例 ──
-  if(chartViewMode==='series'){
-    legend.innerHTML=lines.map(function(l){
-      return '<div style="display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:.57rem;color:'+l.color+'">'
-        +'<div style="width:16px;height:2px;background:'+l.color+';box-shadow:0 0 4px '+l.color+'"></div>'+esc(l.label)+'</div>';
-    }).join('');
-  }else{
-    // 全模試モードではシリーズ色の凡例
-    var seenSeries={};
-    var legHtml='';
-    (lines[0]?lines[0].pts:[]).forEach(function(p){
-      var sName=p.color;// 色でまとめる
-    });
-    // シリーズ名→色のマップを使って凡例
-    var shownSeries={};
-    allExams.filter(function(e){var s=(e.series||'').trim()||'未分類';return seriesVisible[s]!==false;}).forEach(function(e){var s=(e.series||'').trim()||'未分類';if(!shownSeries[s]){shownSeries[s]=getSeriesColor(s);}});
-    legHtml=Object.keys(shownSeries).map(function(s){var col=shownSeries[s];return'<div style="display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:.57rem;color:'+col+'"><div style="width:10px;height:10px;border-radius:50%;background:'+col+'"></div>'+esc(s)+'</div>';}).join('');
-    legend.innerHTML=legHtml;
+  }
+  drawLine(passP,'#ff3c5a',[5,4],false,3);
+  drawLine(avgP,'#ffd166',[5,4],false,3);
+  drawLine(main,col,[],true,4);
+  if(legend){
+    var lg='<div style="display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:.57rem;color:'+col+'"><div style="width:16px;height:2px;background:'+col+'"></div>'+(isH?'偏差値':(isSub?subName+'の得点':'得点'))+'</div>';
+    if(avgP.length)lg+='<div style="display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:.57rem;color:#ffd166"><div style="width:16px;border-top:2px dashed #ffd166"></div>平均点</div>';
+    if(passP.length)lg+='<div style="display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:.57rem;color:#ff3c5a"><div style="width:16px;border-top:2px dashed #ff3c5a"></div>合格最低点</div>';
+    legend.innerHTML=lg;
   }
 }
 
