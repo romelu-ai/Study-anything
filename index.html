@@ -2249,7 +2249,9 @@ select.inp{cursor:pointer}
 .exam-thumb:hover{transform:scale(1.05)}
 .exam-add-form{background:var(--bg1);border:1px solid var(--bd);border-radius:3px;padding:15px}
 .exam-add-form::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--bdB),transparent)}
-.exsubj-row{display:grid;grid-template-columns:1fr 56px 56px 56px 56px 24px;gap:6px;align-items:end;margin-bottom:7px}
+.exsubj-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 30px;gap:6px;align-items:end;margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--bd)}
+.exsubj-row>div:first-child{grid-column:1/-1}
+.exsubj-row .inp{min-width:0;width:100%}
 
 /* ── グラフ制御エリア ── */
 .chart-ctrl{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
