@@ -2126,6 +2126,33 @@ select.inp{cursor:pointer}
 .rtn-heat-sq.due-today{border-color:var(--or);border-width:2px}
 .rtn-empty{font-family:var(--mono);font-size:.65rem;color:var(--txD);padding:20px 0;text-align:center;line-height:1.8}
 
+.mistake-count{font-family:var(--mono);font-size:.62rem;color:var(--or);border:1px solid var(--or);border-radius:9px;padding:1px 8px;margin-left:8px;letter-spacing:.04em}
+.mistake-count.hot{color:var(--red);border-color:var(--red);background:rgba(255,60,90,.12)}
+.mistake-foot{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
+.mistake-rep-btn{font-family:var(--mono);font-size:.62rem;padding:5px 11px;border:1px solid var(--or);color:var(--or);background:transparent;border-radius:2px;cursor:pointer;transition:all .15s}
+.mistake-rep-btn:hover{background:var(--orD)}
+.mistake-rep-undo{font-family:var(--mono);font-size:.58rem;color:var(--txD);background:none;border:none;cursor:pointer;padding:4px 6px}
+.mistake-rep-undo:hover{color:var(--cy)}
+.mistake-rep-last{font-family:var(--mono);font-size:.56rem;color:var(--txD)}
+.mg-tabs{display:flex;gap:4px;margin-bottom:12px}
+.mg-bars{display:flex;align-items:flex-end;gap:5px;height:120px;border-bottom:1px solid var(--bdB)}
+.mg-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.mg-num{font-family:var(--mono);font-size:.55rem;color:var(--txD);margin-bottom:2px;min-height:11px}
+.mg-stack{width:70%;max-width:26px;display:flex;flex-direction:column;justify-content:flex-end;border-radius:2px 2px 0 0;overflow:hidden}
+.mg-seg-new{background:var(--or)}
+.mg-seg-rep{background:var(--red)}
+.mg-labels{display:flex;gap:5px;margin-top:4px}
+.mg-labels span{flex:1;min-width:0;text-align:center;font-family:var(--mono);font-size:.5rem;color:var(--txD);overflow:hidden;white-space:nowrap}
+.mg-legend{display:flex;gap:14px;margin:10px 0 4px;font-family:var(--mono);font-size:.56rem;color:var(--txD)}
+.mg-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.mg-sub{font-family:var(--mono);font-size:.6rem;color:var(--txD);letter-spacing:.12em;margin:16px 0 8px}
+.mg-rank-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.mg-rank-name{flex:0 0 42%;min-width:0;font-size:.7rem;color:var(--txB);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mg-rank-bar{flex:1;height:9px;background:var(--bg2);border-radius:2px;overflow:hidden}
+.mg-rank-fill{height:100%;background:var(--or);border-radius:2px}
+.mg-rank-fill.hot{background:var(--red)}
+.mg-rank-n{flex:0 0 34px;text-align:right;font-family:var(--mono);font-size:.62rem;color:var(--or)}
+.mg-empty{font-family:var(--mono);font-size:.6rem;color:var(--txD);padding:6px 0}
 /* TIMER MODES */
 .timer-mode-tabs{display:flex;border:1px solid var(--bdB);border-radius:2px;overflow:hidden}
 .tmt{font-family:var(--mono);font-size:.58rem;letter-spacing:.08em;flex:1;text-align:center;padding:6px 4px;cursor:pointer;color:var(--txD);background:transparent;border:none;transition:all .15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2927,7 +2954,22 @@ select.inp{cursor:pointer}
   <div class="miss-stat-row">
     <div class="miss-stat"><span class="miss-stat-val" id="missStatTotal">0</span><div class="miss-stat-lbl">TOTAL</div></div>
     <div class="miss-stat"><span class="miss-stat-val" id="missStatImportant" style="color:var(--red)">0</span><div class="miss-stat-lbl">重要</div></div>
-    <div class="miss-stat"><span class="miss-stat-val" id="missStatShown" style="color:var(--gn)">0</span><div class="miss-stat-lbl">HOME表示回数</div></div>
+    <div class="miss-stat"><span class="miss-stat-val" id="missStatShown" style="color:var(--yw)">0</span><div class="miss-stat-lbl">延べミス回数</div></div>
+    <div class="miss-stat"><span class="miss-stat-val" id="missStatRepeat" style="color:var(--or)">0</span><div class="miss-stat-lbl">繰り返し</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="stitle">ミスの推移・分析</div>
+    <div class="mg-tabs">
+      <div class="chart-tab on" id="mgTabWeek" onclick="setMissGraphMode('week')">週別（8週）</div>
+      <div class="chart-tab" id="mgTabDay" onclick="setMissGraphMode('day')">日別（14日）</div>
+    </div>
+    <div id="missGraph"></div>
+    <div class="mg-legend"><span><i style="background:var(--or)"></i>新しいミス</span><span><i style="background:var(--red)"></i>繰り返したミス</span></div>
+    <div class="mg-sub">よく繰り返すミス TOP5</div>
+    <div id="missRank"></div>
+    <div class="mg-sub">単元・問題別のミス回数 TOP5</div>
+    <div id="missBySubject"></div>
   </div>
 
   <div class="card">
@@ -3131,6 +3173,7 @@ function applyPayload(remote) {
     if (m.shownCount === undefined) m.shownCount = 0;
     if (m.important === undefined) m.important = false;
     if (m.subject === undefined) m.subject = '';
+    if (!Array.isArray(m.repeats)) m.repeats = [];
     return m;
   });
   S.routines = (remote.routines || []).map(function(r){
@@ -5883,7 +5926,7 @@ function submitMistake(){
     if(m){ m.subject=subject; m.text=txt; m.fix=fix; m.important=important; }
     showToast('✎ ミスを更新しました');
   } else {
-    S.mistakes.unshift({id:uid(),subject:subject,text:txt,fix:fix,important:important,createdAt:Date.now(),shownCount:0});
+    S.mistakes.unshift({id:uid(),subject:subject,text:txt,fix:fix,important:important,createdAt:Date.now(),shownCount:0,repeats:[]});
     showToast('⚠ ミスを記録しました');
   }
   cancelMissEdit();
@@ -5944,7 +5987,9 @@ function renderMistakes(){
   if(!el) return;
   document.getElementById('missStatTotal').textContent = S.mistakes.length;
   document.getElementById('missStatImportant').textContent = S.mistakes.filter(function(m){return m.important}).length;
-  document.getElementById('missStatShown').textContent = S.mistakes.reduce(function(a,m){return a+(m.shownCount||0)},0);
+  document.getElementById('missStatShown').textContent = S.mistakes.reduce(function(a,m){return a+missCount(m)},0);
+  document.getElementById('missStatRepeat').textContent = S.mistakes.reduce(function(a,m){return a+(m.repeats||[]).length},0);
+  renderMissGraph();
   if(!S.mistakes.length){
     el.innerHTML = '<li class="mistake-empty">// まだミスは記録されていません<br>下のフォームから最初の1件を記録してみましょう</li>';
     return;
@@ -5956,7 +6001,7 @@ function renderMistakes(){
     var confirming = (pendingDeleteMissId===m.id);
     html += '<li class="mistake-item'+(m.important?' important':'')+'">'
       + '<div class="mistake-item-head">'
-      + '<span><span class="mistake-date">'+ds+'</span>'+(m.important?'<span class="mistake-badge">&#9888; 重要</span>':'')+'</span>'
+      + '<span><span class="mistake-date">'+ds+'</span>'+(m.important?'<span class="mistake-badge">&#9888; 重要</span>':'')+(missCount(m)>1?'<span class="mistake-count'+(missCount(m)>=3?' hot':'')+'">×'+missCount(m)+'回</span>':'')+'</span>'
       + '<span class="mistake-actions">'
       + (confirming
           ? '<span class="mistake-confirm-txt">削除する？</span>'
@@ -5968,9 +6013,97 @@ function renderMistakes(){
       + (m.subject?'<div class="mistake-subject">'+esc(m.subject)+'</div>':'')
       + '<div class="mistake-text">'+esc(m.text)+'</div>'
       + (m.fix?'<div class="mistake-fix">'+esc(m.fix)+'</div>':'')
+      + '<div class="mistake-foot">'
+      + '<button class="mistake-rep-btn" onclick="repeatMistake(\''+m.id+'\')">&#8635; また間違えた</button>'
+      + ((m.repeats||[]).length?'<button class="mistake-rep-undo" onclick="undoRepeatMistake(\''+m.id+'\')">取消</button><span class="mistake-rep-last">最後：'+fmtMissDate(m.repeats[m.repeats.length-1])+'</span>':'')
+      + '</div>'
       + '</li>';
   });
   el.innerHTML = html;
+}
+
+/* ── 繰り返しカウント・分析グラフ ── */
+var missGraphMode = 'week';
+function missCount(m){ return 1 + (m.repeats||[]).length; }
+function fmtMissDate(ts){ var d=new Date(ts); return (d.getMonth()+1)+'/'+d.getDate(); }
+function repeatMistake(id){
+  var m = S.mistakes.find(function(x){return x.id===id});
+  if(!m) return;
+  if(!Array.isArray(m.repeats)) m.repeats=[];
+  m.repeats.push(Date.now());
+  save(); renderMistakes();
+  showToast('↻ 「'+missCount(m)+'回目」として記録しました');
+}
+function undoRepeatMistake(id){
+  var m = S.mistakes.find(function(x){return x.id===id});
+  if(!m || !(m.repeats||[]).length) return;
+  m.repeats.pop();
+  save(); renderMistakes();
+}
+function setMissGraphMode(mode){
+  missGraphMode = mode;
+  document.getElementById('mgTabWeek').classList.toggle('on', mode==='week');
+  document.getElementById('mgTabDay').classList.toggle('on', mode==='day');
+  renderMissGraph();
+}
+function missBucketStart(ts, mode){
+  var d = new Date(ts); d.setHours(0,0,0,0);
+  if(mode==='week'){ var dow=(d.getDay()+6)%7; d.setDate(d.getDate()-dow); } // 月曜始まり
+  return d.getTime();
+}
+function renderMissGraph(){
+  var gEl=document.getElementById('missGraph');
+  if(!gEl) return;
+  var mode=missGraphMode, n=(mode==='week')?8:14;
+  var step=(mode==='week')?7:1;
+  var cur=new Date(missBucketStart(Date.now(),mode));
+  var buckets=[];
+  for(var i=n-1;i>=0;i--){
+    var d=new Date(cur); d.setDate(d.getDate()-i*step);
+    buckets.push({t:d.getTime(),label:(d.getMonth()+1)+'/'+d.getDate(),nw:0,rp:0});
+  }
+  function add(ts,key){
+    var b=missBucketStart(ts,mode);
+    for(var k=0;k<buckets.length;k++){ if(buckets[k].t===b){ buckets[k][key]++; return; } }
+  }
+  S.mistakes.forEach(function(m){
+    add(m.createdAt||Date.now(),'nw');
+    (m.repeats||[]).forEach(function(ts){ add(ts,'rp'); });
+  });
+  var max=1; buckets.forEach(function(b){ max=Math.max(max,b.nw+b.rp); });
+  var H=88, bars='', labels='';
+  buckets.forEach(function(b){
+    var tot=b.nw+b.rp;
+    bars+='<div class="mg-col"><div class="mg-num">'+(tot||'')+'</div><div class="mg-stack" style="height:'+Math.round(tot/max*H)+'px">'
+      +(b.rp?'<div class="mg-seg-rep" style="flex:'+b.rp+'"></div>':'')
+      +(b.nw?'<div class="mg-seg-new" style="flex:'+b.nw+'"></div>':'')+'</div></div>';
+    labels+='<span>'+b.label+'</span>';
+  });
+  gEl.innerHTML='<div class="mg-bars">'+bars+'</div><div class="mg-labels">'+labels+'</div>';
+
+  // 繰り返しランキング
+  var rk=S.mistakes.filter(function(m){return (m.repeats||[]).length>0;})
+    .sort(function(a,b){return missCount(b)-missCount(a);}).slice(0,5);
+  var rEl=document.getElementById('missRank');
+  if(!rk.length){ rEl.innerHTML='<div class="mg-empty">// まだ繰り返したミスはありません（「また間違えた」を押すと記録されます）</div>'; }
+  else{
+    var rmax=missCount(rk[0]);
+    rEl.innerHTML=rk.map(function(m){
+      return '<div class="mg-rank-row"><div class="mg-rank-name">'+esc(m.text)+'</div><div class="mg-rank-bar"><div class="mg-rank-fill'+(missCount(m)>=3?' hot':'')+'" style="width:'+Math.round(missCount(m)/rmax*100)+'%"></div></div><div class="mg-rank-n">×'+missCount(m)+'</div></div>';
+    }).join('');
+  }
+  // 単元・問題別
+  var bySub={};
+  S.mistakes.forEach(function(m){ var k=(m.subject||'').trim()||'（未入力）'; bySub[k]=(bySub[k]||0)+missCount(m); });
+  var arr=Object.keys(bySub).map(function(k){return{k:k,v:bySub[k]};}).sort(function(a,b){return b.v-a.v;}).slice(0,5);
+  var sEl=document.getElementById('missBySubject');
+  if(!arr.length){ sEl.innerHTML='<div class="mg-empty">// データがありません</div>'; }
+  else{
+    var smax=arr[0].v;
+    sEl.innerHTML=arr.map(function(o){
+      return '<div class="mg-rank-row"><div class="mg-rank-name">'+esc(o.k)+'</div><div class="mg-rank-bar"><div class="mg-rank-fill" style="width:'+Math.round(o.v/smax*100)+'%"></div></div><div class="mg-rank-n">'+o.v+'回</div></div>';
+    }).join('');
+  }
 }
 
 // 重要フラグのミスほど出やすいよう重み付けしてランダム選出（直前に出したものは連続で避ける）
@@ -5983,7 +6116,7 @@ function pickWeightedMistake(){
     if(filtered.length) pool = filtered;
   }
   var weighted = [];
-  pool.forEach(function(m){ for(var i=0;i<(m.important?3:1);i++) weighted.push(m); });
+  pool.forEach(function(m){ var w=(m.important?3:1)+(m.repeats||[]).length; for(var i=0;i<w;i++) weighted.push(m); });
   return weighted[Math.floor(Math.random()*weighted.length)];
 }
 
@@ -6002,7 +6135,7 @@ function renderHomeMistake(){
   m.shownCount = (m.shownCount||0)+1;
   box.classList.toggle('important', !!m.important);
   body.innerHTML = (m.subject?'<div class="home-alert-subject">'+esc(m.subject)+'</div>':'')
-    + '<div class="home-alert-text">'+(m.important?'<span class="home-alert-badge">重要</span> ':'')+esc(m.text)+'</div>'
+    + '<div class="home-alert-text">'+(m.important?'<span class="home-alert-badge">重要</span> ':'')+(missCount(m)>1?'<span class="home-alert-badge" style="color:var(--or);border-color:var(--or)">×'+missCount(m)+'回</span> ':'')+esc(m.text)+'</div>'
     + (m.fix?'<div class="home-alert-fix">'+esc(m.fix)+'</div>':'');
   // shownCountはメモリ上で更新し、次の保存タイミング（追加/編集/削除やタイマー操作時）に自動で永続化される
   // （HOME表示のたびにクラウド書き込みを発生させないための措置）
