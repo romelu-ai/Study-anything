@@ -2961,11 +2961,11 @@ select.inp{cursor:pointer}
   <div class="card" style="margin-bottom:16px">
     <div class="stitle">ミスの推移・分析</div>
     <div class="mg-tabs">
-      <div class="chart-tab on" id="mgTabWeek" onclick="setMissGraphMode('week')">週別（8週）</div>
-      <div class="chart-tab" id="mgTabDay" onclick="setMissGraphMode('day')">日別（14日）</div>
+      <div class="chart-tab on" id="mgTabCount" onclick="setMissGraphMode('count')">回数別</div>
+      <div class="chart-tab" id="mgTabWeek" onclick="setMissGraphMode('week')">週別（8週）</div>
     </div>
     <div id="missGraph"></div>
-    <div class="mg-legend"><span><i style="background:var(--or)"></i>新しいミス</span><span><i style="background:var(--red)"></i>繰り返したミス</span></div>
+    <div class="mg-legend" id="mgLegend"><span><i style="background:var(--or)"></i>新しいミス</span><span><i style="background:var(--red)"></i>繰り返したミス</span></div>
     <div class="mg-sub">よく繰り返すミス TOP5</div>
     <div id="missRank"></div>
     <div class="mg-sub">単元・問題別のミス回数 TOP5</div>
@@ -6023,7 +6023,7 @@ function renderMistakes(){
 }
 
 /* ── 繰り返しカウント・分析グラフ ── */
-var missGraphMode = 'week';
+var missGraphMode = 'count';
 function missCount(m){ return 1 + (m.repeats||[]).length; }
 function fmtMissDate(ts){ var d=new Date(ts); return (d.getMonth()+1)+'/'+d.getDate(); }
 function repeatMistake(id){
@@ -6042,8 +6042,8 @@ function undoRepeatMistake(id){
 }
 function setMissGraphMode(mode){
   missGraphMode = mode;
+  document.getElementById('mgTabCount').classList.toggle('on', mode==='count');
   document.getElementById('mgTabWeek').classList.toggle('on', mode==='week');
-  document.getElementById('mgTabDay').classList.toggle('on', mode==='day');
   renderMissGraph();
 }
 function missBucketStart(ts, mode){
@@ -6054,8 +6054,11 @@ function missBucketStart(ts, mode){
 function renderMissGraph(){
   var gEl=document.getElementById('missGraph');
   if(!gEl) return;
-  var mode=missGraphMode, n=(mode==='week')?8:14;
-  var step=(mode==='week')?7:1;
+  var mode=missGraphMode;
+  var legend=document.getElementById('mgLegend');
+  if(legend) legend.style.display=(mode==='week')?'flex':'none';
+  if(mode==='count'){ renderMissCountGraph(gEl); renderMissRanks(); return; }
+  var n=8, step=7;
   var cur=new Date(missBucketStart(Date.now(),mode));
   var buckets=[];
   for(var i=n-1;i>=0;i--){
@@ -6080,7 +6083,26 @@ function renderMissGraph(){
     labels+='<span>'+b.label+'</span>';
   });
   gEl.innerHTML='<div class="mg-bars">'+bars+'</div><div class="mg-labels">'+labels+'</div>';
+  renderMissRanks();
+}
 
+// ミスの回数別（同じミスを何回したか）の分布：横軸＝回数、縦軸＝そのミスの件数
+function renderMissCountGraph(gEl){
+  var N=5, cnt=[]; for(var i=0;i<N;i++) cnt.push(0);
+  S.mistakes.forEach(function(m){ cnt[Math.min(missCount(m),N)-1]++; });
+  var max=1; cnt.forEach(function(c){ max=Math.max(max,c); });
+  var H=88, bars='', labels='';
+  cnt.forEach(function(c,i){
+    var hot=(i+1)>=3;
+    bars+='<div class="mg-col"><div class="mg-num">'+(c||'')+'</div><div class="mg-stack" style="height:'+Math.round(c/max*H)+'px">'
+      +(c?'<div class="'+(hot?'mg-seg-rep':'mg-seg-new')+'" style="flex:1"></div>':'')+'</div></div>';
+    labels+='<span>'+(i+1)+(i===N-1?'回以上':'回')+'</span>';
+  });
+  gEl.innerHTML='<div class="mg-bars">'+bars+'</div><div class="mg-labels">'+labels+'</div>'
+    +'<div class="mg-empty" style="margin-top:8px">縦軸＝そのミスの件数（同じミスを◯回した件数。3回以上は赤）</div>';
+}
+
+function renderMissRanks(){
   // 繰り返しランキング
   var rk=S.mistakes.filter(function(m){return (m.repeats||[]).length>0;})
     .sort(function(a,b){return missCount(b)-missCount(a);}).slice(0,5);
